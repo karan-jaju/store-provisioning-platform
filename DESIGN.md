@@ -29,6 +29,24 @@ This document describes the system design, components, flows, isolation and secu
 - Helm Chart (platform):
   - Deploys control plane + dashboard + PVC + RBAC + Ingress
 
+### Component Diagram
+
+```mermaid
+flowchart LR
+  U[User] --> UI[React Dashboard]
+  UI --> API[FastAPI Control Plane]
+  API --> DB[(SQLite on PVC)]
+  API --> W[Provisioning Threads]
+  W --> E1[Woo Engine]
+  W --> E2[Medusa Engine (stub)]
+  E1 --> K[Helm + Kubernetes API]
+  K -->|create| NS[Namespace per Store]
+  NS --> WP[WordPress+Woo (Bitnami)]
+  NS --> M[(MariaDB PVC)]
+  NS --> ING[Store Ingress]
+  ING -->|store-*.domain| U
+```
+
 ## Data Model
 
 SQLite DB (PVC-backed) initialized at startup:
@@ -75,6 +93,35 @@ Delete:
 
 Health Monitoring:
 - Background thread periodically checks pod readiness in `READY` namespaces and updates `health_status` to `HEALTHY`/`UNHEALTHY`
+
+### Provisioning Sequence
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant UI as Dashboard
+  participant API as Control Plane (FastAPI)
+  participant DB as SQLite (PVC)
+  participant W as Worker Thread
+  participant E as Woo Engine
+  participant K as Kubernetes/Helm
+  participant S as Store Namespace
+
+  U->>UI: Click Create Store
+  UI->>API: POST /stores?engine=woocommerce
+  API->>DB: Insert store REQUESTED + event
+  API-->>UI: 200 store_id
+  API->>W: start_provisioning(store_id)
+  W->>E: provision(store_id)
+  E->>K: create namespace, quotas/limits
+  E->>K: helm install bitnami/wordpress
+  K-->>E: pods ready
+  E-->>W: return store URL
+  W->>DB: Update status READY, url
+  UI->>API: GET /stores (poll)
+  API->>DB: Health monitor writes HEALTHY/UNHEALTHY
+  UI-->>U: Show READY + Visit URL
+```
 
 ## Kubernetes Resources (Per Store)
 

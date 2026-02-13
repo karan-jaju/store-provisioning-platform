@@ -10,6 +10,23 @@ Multi-tenant eCommerce provisioning platform that provisions isolated WooCommerc
 
 See the detailed design at [DESIGN.md](DESIGN.md).
 
+## Architecture Overview
+
+```mermaid
+flowchart LR
+	U[User] --> UI[React Dashboard]
+	UI --> API[FastAPI Control Plane]
+	API --> DB[(SQLite PVC)]
+	API --> W[Provisioning Threads]
+	W --> E1[Woo Engine]
+	E1 --> K[Helm + K8s]
+	K -->|create| NS[Namespace per Store]
+	NS --> WP[WordPress+Woo]
+	NS --> M[(MariaDB PVC)]
+	NS --> ING[Ingress]
+	ING --> U
+```
+
 ## Prerequisites
 
 - Kubernetes cluster (recommended: k3d or k3s). For k3d, expose ports to host:
