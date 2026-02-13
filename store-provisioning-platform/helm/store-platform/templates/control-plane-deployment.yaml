@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.controlPlane.app }}
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.controlPlane.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.controlPlane.app }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.controlPlane.app }}
+    spec:
+      serviceAccountName: {{ .Values.rbac.serviceAccountName }}
+      containers:
+        - name: api
+          image: "{{ .Values.controlPlane.image.repository }}:{{ .Values.controlPlane.image.tag }}"
+          imagePullPolicy: {{ .Values.controlPlane.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.controlPlane.service.port }}
+          env:
+            - name: DB_PATH
+              value: "/data/store.db"
+            - name: MAX_STORES
+              value: "{{ .Values.controlPlane.env.MAX_STORES }}"
+            - name: WORDPRESS_IMAGE
+              value: "{{ .Values.controlPlane.env.WORDPRESS_IMAGE }}"
+            - name: WORDPRESS_TAG
+              value: "{{ .Values.controlPlane.env.WORDPRESS_TAG }}"
+            - name: WORDPRESS_STORAGE
+              value: "{{ .Values.controlPlane.env.WORDPRESS_STORAGE }}"
+            - name: WORDPRESS_DB_SIZE
+              value: "{{ .Values.controlPlane.env.WORDPRESS_DB_SIZE }}"
+            - name: INGRESS_DOMAIN
+              value: "{{ .Values.controlPlane.env.INGRESS_DOMAIN }}"
+            - name: STORE_TIMEOUT
+              value: "{{ .Values.controlPlane.env.STORE_TIMEOUT }}"
+            - name: DELETE_TIMEOUT
+              value: "{{ .Values.controlPlane.env.DELETE_TIMEOUT }}"
+            - name: CHECK_INTERVAL
+              value: "{{ .Values.controlPlane.env.CHECK_INTERVAL }}"
+            - name: RATE_LIMIT_CREATE
+              value: "{{ .Values.controlPlane.env.RATE_LIMIT_CREATE }}"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Values.controlPlane.persistence.name }}

@@ -1,0 +1,12 @@
+controlPlane:
+  image:
+    repository: karanj09/store-platform-control-plane
+    tag: v1
+  env:
+    MAX_STORES: "5"
+    RATE_LIMIT_CREATE: "3/minute"
+
+dashboard:
+  image:
+    repository: karanj09/store-platform-dashboard
+    tag: v1

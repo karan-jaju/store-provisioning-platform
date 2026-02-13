@@ -1,0 +1,54 @@
+global:
+  security:
+    allowInsecureImages: true
+
+namespace: control-plane
+
+controlPlane:
+  replicas: 1
+  app: control-plane
+  image:
+    repository: karanj09/store-platform-control-plane
+    tag: v1
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8000
+  ingress:
+    enabled: true
+    host: api.localtest.me
+  persistence:
+    name: control-plane-data
+    enabled: true
+    size: 1Gi
+    storageClass: local-path
+  env:
+    MAX_STORES: "20"
+    WORDPRESS_IMAGE: "karanj09/woo-store"
+    WORDPRESS_TAG: "15.0"
+    WORDPRESS_STORAGE: "5Gi"
+    WORDPRESS_DB_SIZE: "5Gi"
+    INGRESS_DOMAIN: "localtest.me"
+    STORE_TIMEOUT: "1800"
+    DELETE_TIMEOUT: "300"
+    CHECK_INTERVAL: "5"
+    RATE_LIMIT_CREATE: "10/minute"
+
+dashboard:
+  app: dashboard
+  image:
+    repository: karanj09/store-platform-dashboard
+    tag: v1
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+  ingress:
+    enabled: true
+    host: dashboard.localtest.me
+  replicas: 1
+
+rbac:
+  create: true
+  serviceAccountName: store-provisioner
+  clusterRoleName: store-provisioner-cluster-role
