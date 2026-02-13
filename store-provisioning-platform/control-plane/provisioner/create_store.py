@@ -1,3 +1,12 @@
+"""Provisioner utilities to create a store namespace and install WordPress.
+
+Responsibilities:
+- Connect to Kubernetes (in-cluster or local)
+- Ensure namespace exists; apply ResourceQuota and LimitRange guardrails
+- Install Bitnami WordPress chart using a golden image via Helm
+- Wait for readiness with timeouts and perform safe cleanup on failure
+"""
+
 import subprocess
 import time
 from kubernetes import client, config
@@ -7,6 +16,7 @@ import tempfile
 import yaml
 
 def load_k8s():
+    """Load Kubernetes config and return a CoreV1Api client."""
     try:
         config.load_incluster_config()
     except config.ConfigException:
@@ -14,6 +24,7 @@ def load_k8s():
     return client.CoreV1Api()
 
 def namespace_exists(v1, namespace):
+    """Return True if the namespace exists; False if 404; re-raise others."""
     try:
         v1.read_namespace(namespace)
         return True
@@ -23,6 +34,7 @@ def namespace_exists(v1, namespace):
         raise
 
 def create_namespace(v1, namespace):
+    """Create the namespace if absent (idempotent)."""
     if namespace_exists(v1, namespace):
         return
 
@@ -32,6 +44,7 @@ def create_namespace(v1, namespace):
     v1.create_namespace(ns)
 
 def apply_resource_policies(namespace):
+    """Apply per-namespace ResourceQuota and LimitRange guardrails."""
 
     quota_yaml = f"""
 apiVersion: v1
@@ -82,7 +95,7 @@ import subprocess
 
 def helm_install(store_id: str, namespace: str):
     """
-    Installs a WooCommerce store using Bitnami WordPress chart
+    Install a WooCommerce store using Bitnami WordPress chart
     with isolated DB + custom golden image.
     """
 
@@ -128,6 +141,7 @@ def helm_install(store_id: str, namespace: str):
 
 
 def pods_ready(v1, namespace):
+    """Return True when all pods in the namespace are Ready/Running."""
     pods = v1.list_namespaced_pod(namespace)
 
     if not pods.items:
@@ -149,6 +163,7 @@ def pods_ready(v1, namespace):
     return True
 
 def wait_for_readiness(v1, namespace):
+    """Poll pod readiness until timeout is reached."""
     start = time.time()
 
     while time.time() - start < STORE_TIMEOUT:
@@ -160,6 +175,7 @@ def wait_for_readiness(v1, namespace):
     raise TimeoutError("Store provisioning timed out.")
 
 def cleanup(store_id, namespace):
+    """Best-effort cleanup: uninstall Helm release and delete namespace."""
     subprocess.run(
         ["helm", "uninstall", store_id, "-n", namespace],
         check=False,
@@ -171,6 +187,7 @@ def cleanup(store_id, namespace):
     )
 
 def provision_store(store_id: str):
+    """End-to-end provisioning of a store; returns the accessible URL."""
     v1 = load_k8s()
     namespace = store_id
 
@@ -180,6 +197,8 @@ def provision_store(store_id: str):
         helm_install(store_id, namespace)
         wait_for_readiness(v1, namespace)
 
+        # The base domain is configured via Helm env for the control plane
+        # and should match the ingress hosts used by the engine/chart.
         url = f"http://{store_id}.localtest.me:8080"
         return url
 

@@ -5,7 +5,6 @@ controlPlane:
   env:
     MAX_STORES: "5"
     RATE_LIMIT_CREATE: "3/minute"
-
 dashboard:
   image:
     repository: karanj09/store-platform-dashboard

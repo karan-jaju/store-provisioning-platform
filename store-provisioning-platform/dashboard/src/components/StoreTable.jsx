@@ -1,6 +1,8 @@
+// Table for listing stores with status, health and actions.
 import StatusBadge from "./StatusBadge";
 import { Trash2, Eye, RotateCcw } from "lucide-react";
 
+// Minimal health indicator for READY stores based on control-plane updates.
 function HealthBadge({ health }) {
 
   const colors = {
@@ -23,6 +25,7 @@ function HealthBadge({ health }) {
 }
 
 
+// Renders the store list; action handlers are passed from the page.
 export default function StoreTable({
   stores,
   onDelete,

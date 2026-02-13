@@ -1,3 +1,10 @@
+"""FastAPI control plane exposing store lifecycle APIs.
+
+Endpoints provide CRUD-style operations for stores, events lookup,
+and platform metrics. Rate limiting and CORS are configured here.
+Background threads (worker, health monitor) perform async work.
+"""
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List
@@ -55,10 +62,12 @@ app.add_middleware(
 
 @app.get("/stores", response_model=List[Store])
 def list_stores():
+    """Return all stores ordered by creation timestamp (DESC)."""
     return get_all_stores()
 
 @app.get("/stores/{store_id}", response_model=Store)
 def get_store(store_id: str):
+    """Return a single store by id or 404 if not found."""
     store = get_store_by_id(store_id)
     if not store:
         raise HTTPException(404, "Store not found")
@@ -66,11 +75,18 @@ def get_store(store_id: str):
 
 @app.get("/stores/{store_id}/events", response_model=List[StoreEvent])
 def events(store_id: str):
+    """Return lifecycle events for a given store id."""
     return get_store_events(store_id)
 
 @app.post("/stores", response_model=Store)
 @limiter.limit(RATE_LIMIT_CREATE)
 def create_store(request: Request, engine: str):
+    """Create a store for the requested engine and start provisioning.
+
+    - Enforces a `MAX_STORES` cap and per-endpoint rate limit.
+    - Persists a store record in REQUESTED state and logs an event.
+    - Spawns a background provisioning thread; returns the store record.
+    """
     db = get_db()
     cursor = db.cursor()
     cursor.execute("SELECT COUNT(*) FROM stores WHERE status != 'DELETED'")
@@ -101,6 +117,11 @@ def create_store(request: Request, engine: str):
 
 @app.delete("/stores/{store_id}")
 def delete_store(store_id: str):
+    """Start deletion workflow for a store namespace and resources.
+
+    Safe to call when previous deletion failed (DELETE_FAILED -> retry).
+    Returns immediately while background thread performs cleanup.
+    """
     store = get_store_by_id(store_id)
     if not store:
         raise HTTPException(404, "Store not found")
@@ -131,6 +152,7 @@ def delete_store(store_id: str):
 
 @app.delete("/stores/{store_id}/purge")
 def purge(store_id: str):
+    """Purge metadata for a store that has already been DELETED."""
     store = get_store_by_id(store_id)
     if not store:
         raise HTTPException(404, "Store not found")
@@ -153,6 +175,7 @@ def purge(store_id: str):
 
 @app.get("/metrics")
 def get_metrics():
+    """Return simple counts for stores by status for dashboard metrics."""
     with get_db() as db:
         cursor = db.cursor()
 

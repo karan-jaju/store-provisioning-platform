@@ -1,3 +1,5 @@
+"""Engine abstraction for provisioning and deletion backends."""
+
 from abc import ABC, abstractmethod
 
 class BaseEngine(ABC):
@@ -9,13 +11,13 @@ class BaseEngine(ABC):
     @abstractmethod
     def provision(self, store_id: str) -> str:
         """
-        Should provision infra and return store URL.
+        Provision all infra for a store and return the storefront URL.
         """
         pass
 
     @abstractmethod
     def delete(self, store_id: str):
         """
-        Should delete all infra for the store.
+        Delete all infra for the store; must be safe to call repeatedly.
         """
         pass

@@ -1,4 +1,5 @@
 {{- if .Values.controlPlane.ingress.enabled }}
+# Control-plane Ingress: routes external traffic to the API service
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

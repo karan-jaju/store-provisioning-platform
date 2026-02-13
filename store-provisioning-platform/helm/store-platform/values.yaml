@@ -1,9 +1,7 @@
 global:
   security:
     allowInsecureImages: true
-
 namespace: control-plane
-
 controlPlane:
   replicas: 1
   app: control-plane
@@ -33,7 +31,6 @@ controlPlane:
     DELETE_TIMEOUT: "300"
     CHECK_INTERVAL: "5"
     RATE_LIMIT_CREATE: "10/minute"
-
 dashboard:
   app: dashboard
   image:
@@ -47,7 +44,6 @@ dashboard:
     enabled: true
     host: dashboard.localtest.me
   replicas: 1
-
 rbac:
   create: true
   serviceAccountName: store-provisioner

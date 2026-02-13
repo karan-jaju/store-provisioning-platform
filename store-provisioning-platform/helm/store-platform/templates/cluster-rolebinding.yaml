@@ -1,13 +1,12 @@
+# Binds the ServiceAccount to the ClusterRole with provisioning permissions
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
   name: store-provisioner-binding
-
 subjects:
 - kind: ServiceAccount
   name: {{ .Values.rbac.serviceAccountName }}
   namespace: {{ .Values.namespace }}
-
 roleRef:
   kind: ClusterRole
   name: {{ .Values.rbac.clusterRoleName }}

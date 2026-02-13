@@ -1,3 +1,4 @@
+// Engine picker and "Create Store" action launcher.
 import { useState } from "react";
 
 export default function CreateStoreModal({ onCreate }) {

@@ -1,4 +1,5 @@
 {{- if .Values.rbac.create }}
+# ClusterRole with verbs required to provision namespaces and workloads
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:

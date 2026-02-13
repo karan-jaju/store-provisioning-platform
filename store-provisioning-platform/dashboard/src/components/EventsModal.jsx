@@ -1,3 +1,4 @@
+// Modal listing store lifecycle events in reverse chronological order.
 import { useEffect, useState } from "react";
 import { fetchEvents } from "../services/api";
 

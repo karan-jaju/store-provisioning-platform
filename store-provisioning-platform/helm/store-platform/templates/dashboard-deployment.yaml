@@ -1,3 +1,4 @@
+# Dashboard Deployment: static React app served by Nginx
 apiVersion: apps/v1
 kind: Deployment
 metadata:

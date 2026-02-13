@@ -1,3 +1,4 @@
+// Colored status pill for store lifecycle states.
 export default function StatusBadge({ status }) {
 
   const statusColors = {

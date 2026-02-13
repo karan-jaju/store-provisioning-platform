@@ -1,3 +1,4 @@
+// Main dashboard page: polling list of stores, filters, and actions.
 import { useEffect, useState } from "react";
 import StoreTable from "../components/StoreTable";
 import CreateStoreModal from "../components/CreateStoreModal";

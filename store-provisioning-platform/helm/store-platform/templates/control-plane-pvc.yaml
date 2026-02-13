@@ -1,3 +1,4 @@
+# Control-plane PVC: persists SQLite DB state between restarts
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

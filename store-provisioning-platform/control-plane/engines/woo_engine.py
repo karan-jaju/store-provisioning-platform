@@ -1,3 +1,5 @@
+"""WooCommerce engine backed by Bitnami WordPress chart and a golden image."""
+
 from engines.base import BaseEngine
 from provisioner.create_store import provision_store
 from provisioner.delete_store import delete_store
@@ -9,9 +11,11 @@ class WooEngine(BaseEngine):
     """
 
     def provision(self, store_id: str) -> str:
+        """Provision a WooCommerce store and return its storefront URL."""
         return provision_store(store_id)
 
     def delete(self, store_id: str):
+        """Delete a WooCommerce store; treat missing resources as deleted."""
         try:
             delete_store(store_id)
 

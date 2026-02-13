@@ -1,3 +1,9 @@
+"""Background thread to compute store health by checking pod readiness.
+
+Runs inside the control-plane pod and talks to the Kubernetes API using
+either in-cluster config or local kubeconfig for development.
+"""
+
 import threading
 import time
 from kubernetes import client, config
@@ -8,6 +14,7 @@ from kubernetes.config.config_exception import ConfigException
 core_v1 = None
 
 def get_k8s_client():
+    """Return a cached CoreV1Api client, loading config on first use."""
     global core_v1
 
     if core_v1 is not None:
@@ -23,6 +30,7 @@ def get_k8s_client():
     return core_v1
 
 def is_store_healthy(namespace: str):
+    """Determine if a store's WordPress pods are Ready in the namespace."""
     core_v1 = get_k8s_client()
 
     pods = core_v1.list_namespaced_pod(
@@ -46,6 +54,7 @@ def is_store_healthy(namespace: str):
     return False
 
 def monitor():
+    """Periodic monitor loop that updates `health_status` for READY stores."""
     print("Kubernetes health monitor started")
     while True:
         try:
@@ -68,5 +77,6 @@ def monitor():
         time.sleep(CHECK_INTERVAL)
 
 def start_health_monitor():
+    """Start the health monitor as a daemon thread."""
     thread = threading.Thread(target=monitor, daemon=True)
     thread.start()

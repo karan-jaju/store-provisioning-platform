@@ -1,4 +1,5 @@
 {{- if .Values.dashboard.ingress.enabled }}
+# Dashboard Ingress: public route for the UI
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

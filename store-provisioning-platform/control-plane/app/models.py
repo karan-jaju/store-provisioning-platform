@@ -1,6 +1,13 @@
+"""Data access helpers for stores and store events.
+
+All functions open a short-lived SQLite connection and return
+plain dictionaries suitable for JSON serialization by FastAPI.
+"""
+
 from .database import get_db
 
 def get_all_stores():
+    """Fetch all stores ordered by `created_at` descending."""
     conn = get_db()
     cur = conn.cursor()
 
@@ -12,6 +19,7 @@ def get_all_stores():
     return [dict(row) for row in rows]
 
 def get_store_by_id(store_id):
+    """Fetch a single store by its stable `store_id`."""
     conn = get_db()
     cur = conn.cursor()
 
@@ -23,6 +31,7 @@ def get_store_by_id(store_id):
     return dict(row) if row else None
 
 def create_store_record(store_id, engine, status):
+    """Insert a new store record and return the persisted row."""
     conn = get_db()
     cur = conn.cursor()
 
@@ -37,6 +46,7 @@ def create_store_record(store_id, engine, status):
     return get_store_by_id(store_id)
 
 def update_store(store_id, status, url=None):
+    """Update status (and optional URL) for a store."""
     conn = get_db()
     cur = conn.cursor()
 
@@ -57,6 +67,7 @@ def update_store(store_id, status, url=None):
     conn.close()
 
 def update_health(store_id, health):
+    """Update computed health status for a READY store."""
     conn = get_db()
     cur = conn.cursor()
 
@@ -70,6 +81,7 @@ def update_health(store_id, health):
     conn.close()
 
 def purge_store(store_id):
+    """Delete store events and the store record (metadata purge)."""
     conn = get_db()
     cur = conn.cursor()
 
@@ -80,6 +92,7 @@ def purge_store(store_id):
     conn.close()
 
 def log_store_event(store_id, actor, event, message=None):
+    """Append a store lifecycle event for auditing and UX."""
     conn = get_db()
     cur = conn.cursor()
 
@@ -92,6 +105,7 @@ def log_store_event(store_id, actor, event, message=None):
     conn.close()
 
 def get_store_events(store_id):
+    """Fetch all events for a store ordered by newest first."""
     conn = get_db()
     cur = conn.cursor()
 
