@@ -35,13 +35,13 @@ This document describes the system design, components, flows, isolation and secu
 flowchart LR
   U[User] --> UI[React Dashboard]
   UI --> API[FastAPI Control Plane]
-  API --> DB[(SQLite on PVC)]
+  API --> DB[(SQLite PVC)]
   API --> W[Provisioning Threads]
   W --> E1[Woo Engine]
-  W --> E2[Medusa Engine (stub)]
-  E1 --> K[Helm + Kubernetes API]
+  W --> E2[Medusa Engine - stub]
+  E1 --> K[Helm & Kubernetes API]
   K -->|create| NS[Namespace per Store]
-  NS --> WP[WordPress+Woo (Bitnami)]
+  NS --> WP[WordPress + Woo - Bitnami]
   NS --> M[(MariaDB PVC)]
   NS --> ING[Store Ingress]
   ING -->|store-*.domain| U
