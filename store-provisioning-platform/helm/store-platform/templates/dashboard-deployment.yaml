@@ -19,3 +19,6 @@ spec:
           imagePullPolicy: {{ .Values.dashboard.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.dashboard.service.port }}
+          env:
+            - name: VITE_API_URL
+              value: "http://control-plane:8000"

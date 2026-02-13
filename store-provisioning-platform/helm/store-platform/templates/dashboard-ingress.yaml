@@ -7,7 +7,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: {{ .Values.dashboard.ingress.host }}
+    - host: dashboard.{{ .Values.controlPlane.env.INGRESS_DOMAIN }}
       http:
         paths:
           - path: /

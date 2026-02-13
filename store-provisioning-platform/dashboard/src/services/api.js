@@ -1,8 +1,6 @@
 import axios from "axios";
 
-const api = axios.create({
-  baseURL: "http://api.localtest.me:8080",
-});
+const API_BASE = import.meta.env.VITE_API_URL;
 
 export const fetchStores = async () => {
   const res = await api.get("/stores");

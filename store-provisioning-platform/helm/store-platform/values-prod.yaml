@@ -5,8 +5,9 @@ controlPlane:
   env:
     MAX_STORES: "5"
     RATE_LIMIT_CREATE: "3/minute"
+    INGRESS_DOMAIN: "54.90.67.231.nip.io"
 
 dashboard:
   image:
     repository: karanj09/store-platform-dashboard
-    tag: v1
+    tag: v2
